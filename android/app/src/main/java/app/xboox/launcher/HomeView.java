@@ -34,8 +34,11 @@ import java.util.Set;
 /** The whole screen is drawn on one view, in a 1280x720 design space. */
 class HomeView extends View {
     private static final int ART = 9;
+    // Titles offered through cloud gaming; the catalogue changes over time.
+    private static final String[] GAMES = {"Forza Horizon 5", "Starfield", "Halo Infinite",
+            "Sea of Thieves", "Diablo IV", "Microsoft Flight Simulator", "Grounded", "Gears 5", "Fortnite"};
     private static final int VISIBLE = 9;
-    private static final String[] CARDS = {"Xbox Cloud Gaming", "Google Play", "System", "Android settings"};
+    private static final String[] CARDS = {"Xbox Cloud Gaming", "My apps", "System", "Android settings"};
     private static final String[] ROWS = {"Xbox Cloud Gaming", "Controller (Bluetooth)", "System"};
     private static final String[] SIDE = {"System", "Network", "Display & sound", "Apps", "Devices"};
     private static final String[][] TILES = {
@@ -67,7 +70,8 @@ class HomeView extends View {
     private final Rect crop = new Rect();
     private final Bitmap[] thumbs = new Bitmap[ART];
     private List<App> apps = new ArrayList<>();
-    private boolean system, inTiles, loading;
+    private boolean system, inTiles, loading, showApps;
+    private int wanted;
     private int side, tile, first;
     private Bitmap background;
     private int game, card, guideRow;
@@ -85,7 +89,7 @@ class HomeView extends View {
 
     HomeView(Context context) {
         super(context);
-        for (int i = 0; i < ART; i++) thumbs[i] = load(i, 4);
+        for (int i = 0; i < ART; i++) thumbs[i] = load(i, 6);
         background = load(0, 1);
     }
 
@@ -115,8 +119,33 @@ class HomeView extends View {
     private void select(int index) {
         if (index < first) first = index;
         if (index >= first + VISIBLE) first = index - VISIBLE + 1;
-        if (index % ART != game % ART) background = load(index % ART, 1);
         game = index;
+        removeCallbacks(backdrop);
+        postDelayed(backdrop, 180);
+    }
+
+    private final Runnable backdrop = () -> {
+        final int art = game % ART;
+        wanted = art;
+        new Thread(() -> {
+            final Bitmap bitmap = load(art, 1);
+            post(() -> {
+                if (art != wanted) return;
+                background = bitmap;
+                invalidate();
+            });
+        }).start();
+    };
+
+    private int count() {
+        return showApps ? apps.size() : GAMES.length;
+    }
+
+    private void toggleRail() {
+        showApps = !showApps;
+        row = 1;
+        first = 0;
+        select(0);
     }
 
     /** Reads the installed apps off the main thread. */
@@ -148,7 +177,7 @@ class HomeView extends View {
             post(() -> {
                 apps = found;
                 loading = false;
-                if (game >= apps.size()) {
+                if (showApps && game >= apps.size()) {
                     first = 0;
                     select(0);
                 }
@@ -216,10 +245,11 @@ class HomeView extends View {
             else if (icon == 3) open(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com")));
             else openGuide();
         } else if (row == 1) {
-            openApp();
+            if (showApps) openApp();
+            else openCloud();
         } else {
             if (card == 0) openCloud();
-            else if (card == 1) openStore();
+            else if (card == 1) toggleRail();
             else if (card == 2) openSystem();
             else openSetting(Settings.ACTION_SETTINGS);
         }
@@ -229,6 +259,7 @@ class HomeView extends View {
     void goHome() {
         guide = false;
         system = false;
+        if (showApps) toggleRail();
         row = 1;
         invalidate();
     }
@@ -278,7 +309,7 @@ class HomeView extends View {
             if (up) row = Math.max(row - 1, 0);
             if (step != 0) {
                 if (row == 0) icon = (icon + step + 5) % 5;
-                if (row == 1 && !apps.isEmpty()) select((game + step + apps.size()) % apps.size());
+                if (row == 1 && count() > 0) select((game + step + count()) % count());
                 if (row == 2) card = (card + step + CARDS.length) % CARDS.length;
             }
         }
@@ -324,6 +355,24 @@ class HomeView extends View {
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(0xFFFFFFFF);
         c.drawBitmap(bitmap, crop, box, paint);
+    }
+
+    /** A title strip along the bottom of a tile, wrapped to at most two lines. */
+    private void title(Canvas c, String label, float x, float bottom, float width, float size) {
+        paint.setTextSize(size);
+        int fit = paint.breakText(label, true, width - 14, null);
+        String one = label, two = null;
+        if (fit < label.length()) {
+            int space = label.lastIndexOf(' ', fit);
+            int cut = space > 0 ? space : fit;
+            one = label.substring(0, cut);
+            two = label.substring(cut).trim();
+            two = two.substring(0, paint.breakText(two, true, width - 14, null));
+        }
+        float height = two == null ? size + 18 : size * 2 + 22;
+        fill(c, x, bottom - height, x + width, bottom, 0xD20A0C0F);
+        if (two != null) text(c, one, x + 7, bottom - size - 13, size, 0xFFFFFFFF);
+        text(c, two == null ? one : two, x + 7, bottom - 9, size, 0xFFFFFFFF);
     }
 
     private void drawIcon(Canvas c, int i, float x, float y) {
@@ -388,22 +437,19 @@ class HomeView extends View {
         text(c, new SimpleDateFormat("hh:mm a", Locale.US).format(new Date()), 1135, 70, 16, 0xFFFFFFFF);
 
         float x = 66;
-        if (apps.isEmpty()) text(c, "Loading apps...", x, 450, 18, 0xFFFFFFFF);
-        for (int i = first; i < Math.min(first + VISIBLE, apps.size()); i++) {
-            App app = apps.get(i);
+        if (showApps && apps.isEmpty()) text(c, "Loading apps...", x, 450, 18, 0xFFFFFFFF);
+        text(c, showApps ? "My apps" : "Cloud games", 66, 312, 20, 0xFFFFFFFF);
+        for (int i = first; i < Math.min(first + VISIBLE, count()); i++) {
             boolean chosen = i == game;
             float w = chosen ? 172 : 109, top = chosen ? 330 : 393, bottom = 502;
             picture(c, thumbs[i % ART], x, top, x + w, bottom);
-            float size = chosen ? 88 : 64, cx = x + w / 2, cy = chosen ? top + 66 : (top + bottom) / 2;
-            picture(c, app.icon, cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2);
-            if (chosen) {
-                fill(c, x, bottom - 36, x + w, bottom, 0xD20A0C0F);
-                c.save();
-                c.clipRect(x, bottom - 36, x + w - 6, bottom);
-                text(c, app.label, x + 9, bottom - 13, 16, 0xFFFFFFFF);
-                c.restore();
-                if (row == 1) outline(c, x - 2, top - 2, x + w + 2, bottom + 2, GREEN, 3);
+            String label = showApps ? apps.get(i).label : GAMES[i];
+            if (showApps) {
+                float size = chosen ? 88 : 64, cx = x + w / 2, cy = chosen ? top + 66 : (top + bottom) / 2;
+                picture(c, apps.get(i).icon, cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2);
             }
+            if (chosen || !showApps) title(c, label, x, bottom, w, chosen ? 16 : 12);
+            if (chosen && row == 1) outline(c, x - 2, top - 2, x + w + 2, bottom + 2, GREEN, 3);
             x += w + 13;
         }
 
@@ -411,7 +457,7 @@ class HomeView extends View {
             float l = 66 + i * 292, t = 532, r = l + 272, b = 668;
             picture(c, thumbs[(i * 2 + 1) % ART], l, t, r, b);
             fill(c, l, b - 40, r, b, 0xCC000000);
-            text(c, CARDS[i], l + 14, b - 14, 16, 0xFFFFFFFF);
+            text(c, i == 1 && showApps ? "Cloud games" : CARDS[i], l + 14, b - 14, 16, 0xFFFFFFFF);
             if (row == 2 && card == i) outline(c, l - 2, t - 2, r + 2, b + 2, GREEN, 3);
         }
 
@@ -482,7 +528,7 @@ class HomeView extends View {
             activate();
         } else if (y >= 330 && y <= 502) {
             float left = 66;
-            for (int i = first; i < Math.min(first + VISIBLE, apps.size()); i++) {
+            for (int i = first; i < Math.min(first + VISIBLE, count()); i++) {
                 float w = i == game ? 172 : 109;
                 if (x >= left && x <= left + w) {
                     row = 1;
