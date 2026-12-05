@@ -1,0 +1,167 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XBOOX</title><style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Overlay layers */
+  --z-overlay: 400;
+
+  --z-spotlight: 1000; /* Tutorial spotlights/guided help */
+
+  /* System layers */
+  --z-critical: 2000; /* Critical system notifications */
+
+  /* spacing */
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+}
+
+:root {
+  --background: #080b10;
+  --foreground: #f5f6f7;
+  --surface: #202329;
+  --surface-foreground: #f5f6f7;
+  --sidebar: #15171b;
+  --sidebar-foreground: #f0f1f2;
+  --card: #25272c;
+  --card-foreground: #f5f6f7;
+  --popup: #191b20;
+  --popup-foreground: #f5f6f7;
+  --primary: #107c10;
+  --primary-foreground: #ffffff;
+  --secondary: #292c31;
+  --secondary-foreground: #f5f6f7;
+  --accent: #23a323;
+  --accent-foreground: #ffffff;
+  --muted: #24272d;
+  --muted-foreground: #b9bdc4;
+  --success: #22a447;
+  --success-foreground: #ffffff;
+  --error: #d34a4a;
+  --error-foreground: #ffffff;
+  --warning: #d4a13b;
+  --warning-foreground: #151515;
+  --info: #4d8fd9;
+  --info-foreground: #ffffff;
+  --info-hover: #3c7fc8;
+  --info-active: #2d6db3;
+  --border: rgba(255,255,255,.12);
+  --font-family-base: 'Inter', 'Segoe UI', sans-serif;
+  --font-family-display: 'Inter', 'Segoe UI', sans-serif;
+  --font-family-monospace: ui-monospace, monospace;
+  --font-family-cursive: cursive;
+  --shadow: 0 10px 30px rgba(0,0,0,.22);
+  --shadow-md: 0 14px 36px rgba(0,0,0,.3);
+  --shadow-lg: 0 22px 60px rgba(0,0,0,.42);
+  --shadow-focus: 0 0 0 2px #28b928, 0 0 18px rgba(36,190,36,.38);
+  --radius-sm: 3px;
+  --radius: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-full: 9999px;
+  --animation-duration-fast: 120ms;
+  --animation-duration-normal: 220ms;
+  --animation-duration-slow: 380ms;
+  --chart-color-1: #107c10;
+  --chart-color-2: #438bd1;
+  --chart-color-3: #d4a13b;
+  --chart-color-4: #a56be0;
+  --chart-color-5: #d16a6a;
+}
+
+.dark {}
+.screen{position:relative;width:100%;height:100vh;min-height:520px;overflow:hidden;background-size:cover;background-position:center center;background-color:#070b12;color:#f5f6f8;font-family:var(--font-family-base);isolation:isolate;transition:background-image .3s ease}
+.backdropShade{position:absolute;inset:0;background:radial-gradient(ellipse at 52% 44%,transparent 20%,rgba(0,0,0,.16) 73%),linear-gradient(90deg,rgba(0,0,0,.12),transparent 30%,transparent 80%,rgba(0,0,0,.1))}
+.topbar{position:absolute;top:5.7%;left:5.2%;right:5.2%;height:48px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;z-index:3}
+.profile{display:flex;align-items:center;gap:12px;min-width:0}.avatar{width:43px;height:43px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#f07c45,#1a8c92 55%,#e4bc5c);color:#fff;box-shadow:0 1px 8px #0008}.profileText{display:flex;flex-direction:column;gap:5px}.gamertag{font-size:clamp(10px,.95vw,14px);white-space:nowrap;letter-spacing:.01em}.gamertag span{font-size:8px;font-weight:800;background:#e9e9e9;color:#111;padding:2px 4px;border-radius:2px;vertical-align:1px;margin-left:3px}.gamerscore{font-size:clamp(10px,.9vw,13px);color:#eee;display:flex;align-items:center;gap:7px}.gamerscore b{font-size:9px;border:1.5px solid #fff;border-radius:50%;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center}
+.navIcons{display:flex;align-items:center;justify-content:center;gap:clamp(20px,3vw,43px)}.navIcon{position:relative;width:25px;height:28px;padding:0;border:0;background:transparent;color:#f4f5f6;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.94}.navIcon svg{width:23px;height:23px;stroke-width:1.8}.navIcon:focus-visible{outline:2px solid #27b927;outline-offset:5px}.passIcon span{font-size:6px;line-height:6px;font-weight:900;border:1.5px solid currentColor;border-radius:2px;padding:3px 2px;letter-spacing:-.1px}.gear i{position:absolute;right:-2px;top:1px;width:7px;height:7px;border-radius:50%;background:#25bd30;border:1px solid #142015}
+.status{display:flex;align-items:center;justify-content:flex-end;gap:20px;font-size:clamp(12px,1.15vw,16px);white-space:nowrap}.status svg{width:19px;height:19px;stroke-width:1.7}.status span{min-width:65px}
+.gamesRail{position:absolute;left:5.2%;right:5.2%;bottom:21.1%;height:25.5%;display:flex;align-items:flex-end;gap:clamp(9px,1.35vw,20px);z-index:2}
+.gameTile{position:relative;flex:1;min-width:0;height:70%;border:0;padding:0;background:#111;overflow:visible;border-radius:5px;cursor:pointer;box-shadow:0 8px 18px #0004;transition:height .17s ease,transform .17s ease,box-shadow .17s ease;outline:none}.gameTile img{display:block;width:100%;height:100%;object-fit:cover;border-radius:5px;filter:saturate(.91)}.gameTile .gameTitle{position:absolute;bottom:0;left:0;right:0;min-height:30px;display:flex;align-items:center;padding:5px 8px;background:rgba(10,12,15,.82);color:#f2f3f4;text-align:left;font-size:clamp(10px,.95vw,14px);line-height:1.15;border-radius:0 0 4px 4px;opacity:0;transform:translateY(4px);transition:opacity .16s,transform .16s}.gameTile.focused{height:100%;flex:1.58;box-shadow:0 0 0 3px #32c532,0 0 0 6px rgba(26,153,26,.27),0 9px 25px #0008;z-index:3}.gameTile.focused .gameTitle{opacity:1;transform:translateY(0);font-size:clamp(13px,1.2vw,17px);min-height:35px}.gameTile:focus-visible{box-shadow:0 0 0 3px #32c532,0 0 0 6px rgba(26,153,26,.27)}
+.promoRail{position:absolute;left:5.2%;right:5.2%;bottom:5.2%;height:17.8%;display:grid;grid-template-columns:1.08fr 1.08fr 1.08fr 1.08fr;gap:clamp(12px,2vw,30px);z-index:2}.promoCard{position:relative;overflow:hidden;border:0;border-radius:5px;background-size:cover;background-position:center;min-width:0;text-align:left;color:#fff;cursor:pointer;box-shadow:0 6px 15px #0004;outline:none;transition:transform .16s,box-shadow .16s}.promoCard:hover{transform:translateY(-2px)}.promoCard.cardFocused{box-shadow:0 0 0 3px #32c532,0 0 0 5px rgba(26,153,26,.24)}.cardTitle{position:absolute;left:14px;right:10px;bottom:12px;font-size:clamp(12px,1.12vw,17px);line-height:1.15;font-weight:500;text-shadow:0 1px 4px #000}.cardIcon{position:absolute;width:40px;height:40px;left:50%;top:44%;transform:translate(-50%,-50%);color:#fff;filter:drop-shadow(0 2px 3px #0008)}.cardTag{position:absolute;left:12px;top:10px;border-radius:3px;background:rgba(12,16,19,.78);padding:4px 7px;font-size:10px;letter-spacing:.02em;font-weight:700}.xMark{display:inline-flex;border:1px solid #fff;border-radius:50%;width:13px;height:13px;align-items:center;justify-content:center;font-size:8px}.railHint{position:absolute;right:5.2%;bottom:1.1%;display:flex;align-items:center;gap:5px;color:rgba(255,255,255,.58);font-size:9px;opacity:0;transition:opacity .2s}.screen:focus-within .railHint{opacity:.5}
+@media (max-width:850px){.topbar{left:3%;right:3%;top:3.5%;grid-template-columns:1fr auto}.navIcons{gap:13px}.status{display:none}.gamesRail{left:3%;right:3%;bottom:25%;height:23%;gap:8px}.gameTile:nth-of-type(n+7){display:none}.promoRail{left:3%;right:3%;bottom:5%;height:17%;gap:8px}.cardTitle{left:8px;bottom:8px;font-size:11px}.cardIcon{width:28px;height:28px}.avatar{width:34px;height:34px}.profile{gap:8px}}
+@media (max-height:600px){.topbar{top:4%;height:38px}.gamesRail{height:24%;bottom:22%}.promoRail{height:17%;bottom:5%}.avatar{width:34px;height:34px}}
+
+/* Compact Xbox Guide overlay: phone-like proportions, centered over the cinematic dashboard. */
+.guideScrim{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.58);backdrop-filter:blur(5px);animation:guideFadeIn .16s ease-out}
+.guidePanel{position:relative;width:min(390px,calc(100vw - 36px));max-height:min(650px,calc(100vh - 36px));min-height:480px;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:linear-gradient(160deg,rgba(37,40,45,.99),rgba(18,20,24,.99) 72%);box-shadow:0 25px 90px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.025);color:#f5f6f7;animation:guideRise .18s ease-out}
+.guideClose{position:absolute;right:13px;top:13px;z-index:2;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:#d8dadd;cursor:pointer}.guideClose:hover{background:rgba(255,255,255,.14)}
+.guideAccount{position:relative;display:flex;align-items:center;gap:13px;padding:25px 22px 21px;border-bottom:1px solid rgba(255,255,255,.08);background:linear-gradient(110deg,rgba(255,255,255,.045),transparent 70%)}.guideAvatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#e58a52,#168a8d 58%,#c4a65c);box-shadow:0 4px 14px #0005}.guideAccountCopy{display:flex;flex-direction:column;gap:4px;min-width:0}.guideAccountCopy strong{font-size:16px;font-weight:600;letter-spacing:.01em}.guideAccountCopy>span{font-size:12px;color:#c0c3c8}.guideAccountCopy small{font-size:10px;color:#aeb3ba;margin-top:3px;letter-spacing:.02em}.guideAccountCopy small b{display:inline-flex;width:13px;height:13px;align-items:center;justify-content:center;border:1px solid #bfc3c7;border-radius:50%;font-size:8px;color:#e5e7e9}.onlineDot{position:absolute;left:61px;bottom:20px;width:10px;height:10px;border-radius:50%;background:#22b846;border:2px solid #24272c}
+.guideTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:12px 17px 0}.guideTabs button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:43px;border:0;border-radius:6px 6px 0 0;background:transparent;color:#bfc3c9;font:500 13px var(--font-family-base);cursor:pointer}.guideTabs button.guideTabActive{color:#fff;background:rgba(255,255,255,.055)}.guideTabs button.guideTabActive:after{content:'';position:absolute;left:24%;right:24%;bottom:0;height:2px;border-radius:2px;background:#22b928}.friendCount{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:rgba(255,255,255,.12);font-size:10px}
+.guideRows{padding:13px 14px 10px;display:flex;flex-direction:column;gap:5px;flex:1}.guideRow{display:flex;align-items:center;gap:12px;min-height:64px;width:100%;padding:10px 12px;border:1px solid transparent;border-radius:7px;background:transparent;color:#f3f4f5;text-align:left;cursor:pointer;transition:background .12s,border-color .12s}.guideRow:hover,.guideRow.guideRowSelected{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.09)}.guideRow.guideRowSelected{box-shadow:inset 3px 0 #21b52b}.rowIcon{width:35px;height:35px;flex:0 0 35px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:rgba(255,255,255,.075);color:#e6e8ea}.rowCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.rowCopy strong{font-size:12px;font-weight:500}.rowCopy small{font-size:10px;color:#aeb3ba}.guideRow>svg:last-child{color:#858b93}
+.guideDivider{height:1px;background:rgba(255,255,255,.09);margin:4px 7px}
+.friendsEmpty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;padding:26px 34px;gap:11px}.friendsGlyph{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:#dfe2e6;margin-bottom:4px}.friendsEmpty strong{font-size:15px;font-weight:600}.friendsEmpty>span{font-size:11px;line-height:1.6;color:#b7bbc2}.friendsEmpty button{margin-top:8px;padding:11px 18px;border:0;border-radius:4px;background:#107c10;color:white;font:600 12px var(--font-family-base);cursor:pointer}.friendsEmpty button:hover{background:#159415}
+.guideFooter{display:flex;align-items:center;gap:17px;min-height:43px;padding:0 19px;border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.16);color:#aeb3ba;font-size:9px}.guideFooter>span{display:flex;align-items:center;gap:6px}.xButton{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#d8dcdf;color:#1c1f23;font-size:9px;font-weight:800}.guideFooterBrand{margin-left:auto!important;letter-spacing:.12em;font-size:10px;font-weight:700;color:#e3e5e7}.miniXbox{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border:1px solid #dfe2e5;border-radius:50%;font-size:10px;font-weight:700}
+@keyframes guideFadeIn{from{opacity:0}to{opacity:1}}@keyframes guideRise{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-height:560px){.guidePanel{min-height:0;max-height:calc(100vh - 20px)}.guideAccount{padding:14px 20px 12px}.guideAvatar{width:43px;height:43px;flex-basis:43px}.onlineDot{left:59px;bottom:12px}.guideTabs{padding-top:7px}.guideTabs button{height:36px}.guideRows{padding:7px 12px}.guideRow{min-height:53px}.guideFooter{min-height:34px}}
+
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#070b12;font-family:var(--font-family-base)}button{font-family:inherit}[hidden]{display:none!important}</style></head><body>
+<main class="screen"><div class="backdropShade"></div>
+<header class="topbar"><div class="profile"><div class="avatar"><svg width="25" height="25" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M18 20a6 6 0 0 0-12 0"></path><circle cx="12" cy="10" r="4"></circle><circle cx="12" cy="12" r="10"></circle></svg></div><div class="profileText"><div class="gamertag">NewSasquatch <span>ULTIMATE</span></div><div class="gamerscore"><b>G</b> 21,337</div></div></div>
+<nav class="navIcons"><button class="navIcon"><svg width="24" height="24" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg></button><button class="navIcon"><svg width="24" height="24" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg></button><button class="navIcon passIcon"><span>GAME<br>PASS</span></button><button class="navIcon"><svg width="24" height="24" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></button><button class="navIcon gear" id="open" aria-label="Guide"><svg width="24" height="24" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg><i></i></button></nav>
+<div class="status"><svg width="24" height="24" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><line x1="2" x2="22" y1="2" y2="22"></line><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"></path><path d="M5 10v2a7 7 0 0 0 12 5"></path><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"></path><path d="M9 9v3a3 3 0 0 0 5.12 2.12"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg><svg width="24" height="24" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="10" x="2" y="7" rx="2" ry="2"></rect><line x1="22" x2="22" y1="11" y2="13"></line><line x1="6" x2="6" y1="11" y2="13"></line><line x1="10" x2="10" y1="11" y2="13"></line></svg><span id="time"></span></div></header>
+<section class="gamesRail" id="games"></section><section class="promoRail" id="cards"></section>
+<div class="guideScrim" id="guide" hidden><section class="guidePanel"><button class="guideClose" id="close"><svg width="18" height="18" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+<div class="guideAccount"><div class="guideAvatar"><svg width="30" height="30" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M18 20a6 6 0 0 0-12 0"></path><circle cx="12" cy="10" r="4"></circle><circle cx="12" cy="12" r="10"></circle></svg></div><div class="guideAccountCopy"><strong>NewSasquatch</strong><span>Account &amp; profile</span><small><b>G</b> 21,337 &nbsp;·&nbsp; ULTIMATE</small></div><span class="onlineDot"></span></div>
+<div class="guideTabs"><button data-tab="0"><svg width="17" height="17" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><line x1="6" x2="10" y1="11" y2="11"></line><line x1="8" x2="8" y1="9" y2="13"></line><line x1="15" x2="15.01" y1="12" y2="12"></line><line x1="18" x2="18.01" y1="10" y2="10"></line><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path></svg> Xbox</button><button data-tab="1"><svg width="17" height="17" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> Friends <span class="friendCount">0</span></button></div>
+<div class="guideRows" id="rows"><button class="guideRow" data-row="0"><span class="rowIcon"><svg width="19" height="19" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" x2="3" y1="12" y2="12"></line></svg></span><span class="rowCopy"><strong>Sign in with Microsoft</strong><small>Connect your Microsoft account</small></span><svg width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg></button><button class="guideRow" data-row="1"><span class="rowIcon"><svg width="19" height="19" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg></span><span class="rowCopy"><strong>Sign out</strong><small>Sign out of this profile</small></span><svg width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg></button><div class="guideDivider"></div><button class="guideRow" data-row="2"><span class="rowIcon"><svg width="19" height="19" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><line x1="6" x2="10" y1="11" y2="11"></line><line x1="8" x2="8" y1="9" y2="13"></line><line x1="15" x2="15.01" y1="12" y2="12"></line><line x1="18" x2="18.01" y1="10" y2="10"></line><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path></svg></span><span class="rowCopy"><strong>Controller</strong><small>Controller and accessories</small></span><svg width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg></button><button class="guideRow" data-row="3"><span class="rowIcon"><svg width="19" height="19" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></span><span class="rowCopy"><strong>Settings</strong><small>Console preferences</small></span><svg width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg></button></div>
+<div class="friendsEmpty" id="friends"><div class="friendsGlyph"><svg width="27" height="27" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div><strong>Your friends are here</strong><span>Sign in to see friends and what they’re playing.</span></div>
+<div class="guideFooter"><span><span class="xButton">A</span> Select</span><span><span class="xButton">B</span> Back</span><span class="guideFooterBrand"><span class="miniXbox">X</span> XBOX</span></div></section></div>
+</main><script>
+const games = [
+  { title: 'Starfield', art: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1000&q=85', background: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2200&q=90', kind: 'space' },
+  { title: 'Fortnite', art: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=600&q=85', background: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2200&q=90' },
+  { title: 'Diablo IV', art: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=85', background: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=2200&q=90' },
+  { title: 'Assassin’s Creed', art: 'https://images.unsplash.com/photo-1518709594023-6eab9abad7a3?auto=format&fit=crop&w=600&q=85', background: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2200&q=90' },
+  { title: 'Ghostwire', art: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=600&q=85', background: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2200&q=90' },
+  { title: 'Forza Motorsport', art: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=85', background: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2200&q=90' },
+  { title: 'Minecraft', art: 'https://images.unsplash.com/photo-1607513746994-51f730a44832?auto=format&fit=crop&w=600&q=85', background: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2200&q=90' },
+  { title: 'Disney+', art: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=85', background: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=2200&q=90' },
+  { title: 'Party Animals', art: 'https://images.unsplash.com/photo-1535223289827-42f1e9919769?auto=format&fit=crop&w=600&q=85', background: 'https://images.unsplash.com/photo-1535223289827-42f1e9919769?auto=format&fit=crop&w=2200&q=90' },
+];
+
+const cards = [
+  { title: 'Browse your games', subtitle: '', image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=85', icon: 'pad' },
+  { title: 'Customize your Home', subtitle: '', image: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=85', icon: 'monitor' },
+  { title: 'Forza Horizon 5', subtitle: 'GAME PASS', image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=85', icon: null },
+  { title: 'Play like a Pro', subtitle: '', image: 'https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=900&q=85', icon: 'pad' },
+];
+
+
+const ICONS={"pad":"<svg width=\"40\" height=\"40\" class=\"cardIcon\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\"></line><line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\"></line><line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\"></line><line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\"></line><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z\"></path></svg>","monitor":"<svg width=\"40\" height=\"40\" class=\"cardIcon\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 17v4\"></path><path d=\"m15.2 4.9-.9-.4\"></path><path d=\"m15.2 7.1-.9.4\"></path><path d=\"m16.9 3.2-.4-.9\"></path><path d=\"m16.9 8.8-.4.9\"></path><path d=\"m19.5 2.3-.4.9\"></path><path d=\"m19.5 9.7-.4-.9\"></path><path d=\"m21.7 4.5-.9.4\"></path><path d=\"m21.7 7.5-.9-.4\"></path><path d=\"M22 13v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7\"></path><path d=\"M8 21h8\"></path><circle cx=\"18\" cy=\"6\" r=\"3\"></circle></svg>"};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let sel=0,row='games',card=0,open=false,tab=0,gsel=0;
+$('#games').innerHTML=games.map(g=>'<button class="gameTile"><img alt="" src="'+g.art+'"><div class="gameTitle">'+g.title+'</div></button>').join('');
+$('#cards').innerHTML=cards.map(c=>'<button class="promoCard">'+(c.subtitle?'<span class="cardTag"><span class="xMark">X</span> '+c.subtitle+'</span>':'')+(c.icon?ICONS[c.icon]:'')+'<span class="cardTitle">'+c.title+'</span></button>').join('');
+$$('.promoCard').forEach((el,i)=>el.style.backgroundImage='linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.04) 72%),url("'+cards[i].image+'")');
+function draw(){
+ $('.screen').style.backgroundImage='linear-gradient(180deg,rgba(3,6,12,.72),rgba(3,6,12,.12) 33%,rgba(3,6,12,.05) 54%,rgba(3,6,12,.7)),url("'+games[sel].background+'")';
+ $$('.gameTile').forEach((e,i)=>e.classList.toggle('focused',row==='games'&&i===sel));
+ $$('.promoCard').forEach((e,i)=>e.classList.toggle('cardFocused',row==='cards'&&i===card));
+ $('#guide').hidden=!open;$('#rows').hidden=tab!==0;$('#friends').hidden=tab!==1;
+ $$('[data-tab]').forEach((e,i)=>e.classList.toggle('guideTabActive',i===tab));
+ $$('[data-row]').forEach((e,i)=>e.classList.toggle('guideRowSelected',i===gsel));
+}
+const openGuide=()=>{open=true;tab=0;gsel=0;draw()};
+window.goBack=()=>{if(!open)return false;open=false;draw();return true};
+$('#open').onclick=openGuide;$('#close').onclick=window.goBack;
+$('#guide').onclick=e=>{if(e.target.id==='guide')window.goBack()};
+$$('.gameTile').forEach((e,i)=>e.onclick=()=>{sel=i;row='games';draw()});
+$$('.promoCard').forEach((e,i)=>e.onclick=()=>{card=i;row='cards';draw()});
+$$('[data-tab]').forEach((e,i)=>e.onclick=()=>{tab=i;draw()});
+$$('[data-row]').forEach((e,i)=>e.onclick=()=>{gsel=i;draw()});
+addEventListener('keydown',e=>{const k=e.key;if(!/^(Arrow|Enter| |Escape|Backspace)/.test(k))return;e.preventDefault();
+ if(document.activeElement)document.activeElement.blur();
+ if(open){if(k==='Escape'||k==='Backspace')open=false;else if(k==='ArrowLeft'||k==='ArrowRight')tab=1-tab;else if(k==='ArrowDown')gsel=Math.min(gsel+1,3);else if(k==='ArrowUp')gsel=Math.max(gsel-1,0);}
+ else if(k==='ArrowLeft'||k==='ArrowRight'){const d=k==='ArrowRight'?1:-1;if(row==='games')sel=(sel+d+games.length)%games.length;else if(row==='cards')card=(card+d+cards.length)%cards.length;else{row='gear'}}
+ else if(k==='ArrowDown')row=row==='gear'?'games':'cards';
+ else if(k==='ArrowUp')row=row==='cards'?'games':'gear';
+ else if(k==='Enter'&&row==='gear'){openGuide();return}
+ $('#open').style.outline=row==='gear'?'2px solid #27b927':'';draw()});
+const clock=()=>$('#time').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}).toLowerCase();clock();setInterval(clock,30000);draw();
+</script></body></html>
