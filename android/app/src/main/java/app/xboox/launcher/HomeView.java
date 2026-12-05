@@ -1,36 +1,74 @@
 package app.xboox.launcher;
 
+import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
+import android.net.Uri;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.Toast;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /** The whole screen is drawn on one view, in a 1280x720 design space. */
 class HomeView extends View {
-    private static final String[] GAMES = {"Starfield", "Fortnite", "Diablo IV", "Assassin's Creed",
-            "Ghostwire", "Forza Motorsport", "Minecraft", "Disney+", "Party Animals"};
-    private static final String[] CARDS = {"Browse your games", "Customize your Home",
-            "Forza Horizon 5", "Play like a Pro"};
-    private static final String[] ROWS = {"Sign in with Microsoft", "Sign out", "Controller", "Settings"};
+    private static final int ART = 9;
+    private static final int VISIBLE = 9;
+    private static final String[] CARDS = {"Xbox Cloud Gaming", "Google Play", "System", "Android settings"};
+    private static final String[] ROWS = {"Xbox Cloud Gaming", "Controller (Bluetooth)", "System"};
+    private static final String[] SIDE = {"System", "Network", "Display & sound", "Apps", "Devices"};
+    private static final String[][] TILES = {
+            {"About", "Storage", "Date & time", "Language", "Default home app", "All settings"},
+            {"Wi-Fi", "Network settings"},
+            {"Display", "Sound"},
+            {"Installed apps", "Storage"},
+            {"Bluetooth", "Keyboard", "Accessibility"}};
+    private static final String[][] ACTIONS = {
+            {Settings.ACTION_DEVICE_INFO_SETTINGS, Settings.ACTION_INTERNAL_STORAGE_SETTINGS,
+                    Settings.ACTION_DATE_SETTINGS, Settings.ACTION_LOCALE_SETTINGS,
+                    Settings.ACTION_HOME_SETTINGS, Settings.ACTION_SETTINGS},
+            {Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_WIRELESS_SETTINGS},
+            {Settings.ACTION_DISPLAY_SETTINGS, Settings.ACTION_SOUND_SETTINGS},
+            {Settings.ACTION_APPLICATION_SETTINGS, Settings.ACTION_INTERNAL_STORAGE_SETTINGS},
+            {Settings.ACTION_BLUETOOTH_SETTINGS, Settings.ACTION_INPUT_METHOD_SETTINGS,
+                    Settings.ACTION_ACCESSIBILITY_SETTINGS}};
+
+    private static final class App {
+        String label;
+        ComponentName component;
+        Bitmap icon;
+    }
     private static final int GREEN = 0xFF32C532;
     private static final int GEAR = 4;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final RectF box = new RectF();
     private final Rect crop = new Rect();
-    private final Bitmap[] thumbs = new Bitmap[GAMES.length];
+    private final Bitmap[] thumbs = new Bitmap[ART];
+    private List<App> apps = new ArrayList<>();
+    private boolean system, inTiles, loading;
+    private int side, tile, first;
     private Bitmap background;
     private int game, card, guideRow;
     private int row = 1; // 0 = top icons, 1 = games, 2 = cards
@@ -47,7 +85,7 @@ class HomeView extends View {
 
     HomeView(Context context) {
         super(context);
-        for (int i = 0; i < GAMES.length; i++) thumbs[i] = load(i, 4);
+        for (int i = 0; i < ART; i++) thumbs[i] = load(i, 4);
         background = load(0, 1);
     }
 
@@ -75,14 +113,131 @@ class HomeView extends View {
     }
 
     private void select(int index) {
-        if (index == game) return;
+        if (index < first) first = index;
+        if (index >= first + VISIBLE) first = index - VISIBLE + 1;
+        if (index % ART != game % ART) background = load(index % ART, 1);
         game = index;
-        background = load(index, 1);
     }
 
-    boolean closeGuide() {
-        if (!guide) return false;
+    /** Reads the installed apps off the main thread. */
+    void reloadApps() {
+        if (loading) return;
+        loading = true;
+        final Context context = getContext().getApplicationContext();
+        new Thread(() -> {
+            PackageManager pm = context.getPackageManager();
+            List<App> found = new ArrayList<>();
+            Set<String> seen = new HashSet<>();
+            seen.add(context.getPackageName());
+            String[] categories = {Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER};
+            for (String category : categories) {
+                Intent query = new Intent(Intent.ACTION_MAIN).addCategory(category);
+                for (ResolveInfo info : pm.queryIntentActivities(query, 0)) {
+                    if (!seen.add(info.activityInfo.packageName)) continue;
+                    App app = new App();
+                    app.label = String.valueOf(info.loadLabel(pm));
+                    app.component = new ComponentName(info.activityInfo.packageName, info.activityInfo.name);
+                    app.icon = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+                    Drawable drawable = info.loadIcon(pm);
+                    drawable.setBounds(0, 0, 96, 96);
+                    drawable.draw(new Canvas(app.icon));
+                    found.add(app);
+                }
+            }
+            Collections.sort(found, (a, b) -> a.label.compareToIgnoreCase(b.label));
+            post(() -> {
+                apps = found;
+                loading = false;
+                if (game >= apps.size()) {
+                    first = 0;
+                    select(0);
+                }
+                invalidate();
+            });
+        }).start();
+    }
+
+    private boolean start(Intent intent) {
+        try {
+            getContext().startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            return false;
+        }
+    }
+
+    private void open(Intent intent) {
+        if (!start(intent)) Toast.makeText(getContext(), "Not available on this device", Toast.LENGTH_SHORT).show();
+    }
+
+    private void openSetting(String action) {
+        if (!start(new Intent(action))) open(new Intent(Settings.ACTION_SETTINGS));
+    }
+
+    private void openCloud() {
+        open(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.xbox.com/play")));
+    }
+
+    private void openStore() {
+        open(new Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=games&c=apps")));
+    }
+
+    private void openApp() {
+        if (game >= apps.size()) return;
+        open(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                .setComponent(apps.get(game).component));
+    }
+
+    private void openSystem() {
         guide = false;
+        system = true;
+        inTiles = false;
+        side = 0;
+        tile = 0;
+    }
+
+    private void openGuide() {
+        guide = true;
+        guideRow = 0;
+    }
+
+    private void activate() {
+        if (guide) {
+            if (guideRow == 0) openCloud();
+            else if (guideRow == 1) openSetting(Settings.ACTION_BLUETOOTH_SETTINGS);
+            else openSystem();
+        } else if (system) {
+            if (inTiles) openSetting(ACTIONS[side][tile]);
+            else inTiles = true;
+        } else if (row == 0) {
+            if (icon == 0) row = 1;
+            else if (icon == 1) openStore();
+            else if (icon == 2) openCloud();
+            else if (icon == 3) open(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com")));
+            else openGuide();
+        } else if (row == 1) {
+            openApp();
+        } else {
+            if (card == 0) openCloud();
+            else if (card == 1) openStore();
+            else if (card == 2) openSystem();
+            else openSetting(Settings.ACTION_SETTINGS);
+        }
+    }
+
+    /** Called when Home is pressed while the launcher is already showing. */
+    void goHome() {
+        guide = false;
+        system = false;
+        row = 1;
+        invalidate();
+    }
+
+    boolean back() {
+        if (guide) guide = false;
+        else if (system && inTiles) inTiles = false;
+        else if (system) system = false;
+        else return false;
         invalidate();
         return true;
     }
@@ -92,23 +247,39 @@ class HomeView extends View {
         boolean up = code == KeyEvent.KEYCODE_DPAD_UP, down = code == KeyEvent.KEYCODE_DPAD_DOWN;
         boolean ok = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
                 || code == KeyEvent.KEYCODE_BUTTON_A;
-        if (code == KeyEvent.KEYCODE_BUTTON_B) return closeGuide();
+        if (code == KeyEvent.KEYCODE_BUTTON_B) return back();
+        if (code == KeyEvent.KEYCODE_MENU) {
+            openGuide();
+            invalidate();
+            return true;
+        }
         if (!(left || right || up || down || ok)) return false;
         int step = right ? 1 : left ? -1 : 0;
-        if (guide) {
+        if (ok) {
+            activate();
+        } else if (guide) {
             if (down) guideRow = Math.min(guideRow + 1, ROWS.length - 1);
             if (up) guideRow = Math.max(guideRow - 1, 0);
+        } else if (system) {
+            int count = TILES[side].length;
+            if (!inTiles) {
+                if (down) side = Math.min(side + 1, SIDE.length - 1);
+                if (up) side = Math.max(side - 1, 0);
+                if (right) inTiles = true;
+                tile = 0;
+            } else {
+                if (left && tile % 2 == 0) inTiles = false;
+                else if (step != 0) tile = Math.max(0, Math.min(tile + step, count - 1));
+                if (down && tile + 2 < count) tile += 2;
+                if (up && tile >= 2) tile -= 2;
+            }
         } else {
             if (down) row = Math.min(row + 1, 2);
             if (up) row = Math.max(row - 1, 0);
             if (step != 0) {
                 if (row == 0) icon = (icon + step + 5) % 5;
-                if (row == 1) select((game + step + GAMES.length) % GAMES.length);
+                if (row == 1 && !apps.isEmpty()) select((game + step + apps.size()) % apps.size());
                 if (row == 2) card = (card + step + CARDS.length) % CARDS.length;
-            }
-            if (ok && row == 0 && icon == GEAR) {
-                guide = true;
-                guideRow = 0;
             }
         }
         invalidate();
@@ -195,6 +366,10 @@ class HomeView extends View {
         float s = scale();
         c.translate((getWidth() - 1280 * s) / 2, (getHeight() - 720 * s) / 2);
         c.scale(s, s);
+        if (system) {
+            drawSystem(c);
+            return;
+        }
         picture(c, background, 0, 0, 1280, 720);
         fill(c, -6, -6, 1286, 120, 0x66000000);
         fill(c, -6, 300, 1286, 726, 0x55000000);
@@ -213,13 +388,20 @@ class HomeView extends View {
         text(c, new SimpleDateFormat("hh:mm a", Locale.US).format(new Date()), 1135, 70, 16, 0xFFFFFFFF);
 
         float x = 66;
-        for (int i = 0; i < GAMES.length; i++) {
+        if (apps.isEmpty()) text(c, "Loading apps...", x, 450, 18, 0xFFFFFFFF);
+        for (int i = first; i < Math.min(first + VISIBLE, apps.size()); i++) {
+            App app = apps.get(i);
             boolean chosen = i == game;
             float w = chosen ? 172 : 109, top = chosen ? 330 : 393, bottom = 502;
-            picture(c, thumbs[i], x, top, x + w, bottom);
+            picture(c, thumbs[i % ART], x, top, x + w, bottom);
+            float size = chosen ? 88 : 64, cx = x + w / 2, cy = chosen ? top + 66 : (top + bottom) / 2;
+            picture(c, app.icon, cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2);
             if (chosen) {
                 fill(c, x, bottom - 36, x + w, bottom, 0xD20A0C0F);
-                text(c, GAMES[i], x + 9, bottom - 13, 16, 0xFFFFFFFF);
+                c.save();
+                c.clipRect(x, bottom - 36, x + w - 6, bottom);
+                text(c, app.label, x + 9, bottom - 13, 16, 0xFFFFFFFF);
+                c.restore();
                 if (row == 1) outline(c, x - 2, top - 2, x + w + 2, bottom + 2, GREEN, 3);
             }
             x += w + 13;
@@ -227,7 +409,7 @@ class HomeView extends View {
 
         for (int i = 0; i < CARDS.length; i++) {
             float l = 66 + i * 292, t = 532, r = l + 272, b = 668;
-            picture(c, thumbs[(i * 2 + 1) % GAMES.length], l, t, r, b);
+            picture(c, thumbs[(i * 2 + 1) % ART], l, t, r, b);
             fill(c, l, b - 40, r, b, 0xCC000000);
             text(c, CARDS[i], l + 14, b - 14, 16, 0xFFFFFFFF);
             if (row == 2 && card == i) outline(c, l - 2, t - 2, r + 2, b + 2, GREEN, 3);
@@ -235,9 +417,9 @@ class HomeView extends View {
 
         if (guide) {
             fill(c, -6, -6, 1286, 726, 0xB4000000);
-            fill(c, 445, 120, 835, 600, 0xFF1D2025);
+            fill(c, 445, 120, 835, 530, 0xFF1D2025);
             text(c, "NewSasquatch", 475, 172, 21, 0xFFFFFFFF);
-            text(c, "Account & profile", 475, 198, 14, 0xFFC0C3C8);
+            text(c, "Guide", 475, 198, 14, 0xFFC0C3C8);
             for (int i = 0; i < ROWS.length; i++) {
                 float t = 230 + i * 74;
                 if (i == guideRow) {
@@ -246,8 +428,27 @@ class HomeView extends View {
                 }
                 text(c, ROWS[i], 485, t + 38, 16, 0xFFF3F4F5);
             }
-            text(c, "B  Back", 475, 575, 13, 0xFFAEB3BA);
+            text(c, "B  Back", 475, 500, 13, 0xFFAEB3BA);
         }
+    }
+
+    private void drawSystem(Canvas c) {
+        fill(c, -6, -6, 1286, 726, 0xFF111214);
+        fill(c, -6, -6, 340, 726, 0xFF191B1E);
+        for (int i = 0; i < SIDE.length; i++) {
+            float t = 170 + i * 62;
+            if (i == side) fill(c, 48, t, 316, t + 50, inTiles ? 0xFF0B560B : 0xFF107C10);
+            text(c, SIDE[i], 70, t + 31, 18, 0xFFF3F4F5);
+        }
+        text(c, SIDE[side], 390, 112, 44, 0xFFFFFFFF);
+        for (int i = 0; i < TILES[side].length; i++) {
+            float l = 390 + (i % 2) * 415, t = 170 + (i / 2) * 135;
+            fill(c, l, t, l + 395, t + 115, 0xFF24262A);
+            drawIcon(c, side == 1 ? 3 : side == 3 ? 1 : 4, l + 48, t + 57);
+            text(c, TILES[side][i], l + 90, t + 64, 19, 0xFFF3F4F5);
+            if (inTiles && tile == i) outline(c, l - 2, t - 2, l + 397, t + 117, GREEN, 3);
+        }
+        text(c, "OK  Select      Back  Return", 390, 670, 14, 0xFF9DA2A9);
     }
 
     @Override
@@ -257,17 +458,36 @@ class HomeView extends View {
         float x = (e.getX() - (getWidth() - 1280 * s) / 2) / s;
         float y = (e.getY() - (getHeight() - 720 * s) / 2) / s;
         if (guide) {
-            if (x < 445 || x > 835 || y < 120 || y > 600) guide = false;
-        } else if (y < 110 && x > 733 && x < 795) {
-            guide = true;
-            guideRow = 0;
+            if (x < 445 || x > 835 || y < 120 || y > 530) guide = false;
+            else if (y >= 230 && y < 230 + ROWS.length * 74) {
+                guideRow = (int) ((y - 230) / 74);
+                activate();
+            }
+        } else if (system) {
+            if (x < 340 && y >= 170 && y < 170 + SIDE.length * 62) {
+                side = (int) ((y - 170) / 62);
+                inTiles = false;
+                tile = 0;
+            } else if (x >= 390 && x < 1220 && y >= 170) {
+                int index = (int) ((y - 170) / 135) * 2 + (x >= 805 ? 1 : 0);
+                if (index < TILES[side].length) {
+                    inTiles = true;
+                    tile = index;
+                    activate();
+                }
+            }
+        } else if (y < 110 && x > 485 && x < 795) {
+            row = 0;
+            icon = Math.min((int) ((x - 485) / 62), 4);
+            activate();
         } else if (y >= 330 && y <= 502) {
             float left = 66;
-            for (int i = 0; i < GAMES.length; i++) {
+            for (int i = first; i < Math.min(first + VISIBLE, apps.size()); i++) {
                 float w = i == game ? 172 : 109;
                 if (x >= left && x <= left + w) {
                     row = 1;
-                    select(i);
+                    if (i == game) activate();
+                    else select(i);
                     break;
                 }
                 left += w + 13;
@@ -275,6 +495,7 @@ class HomeView extends View {
         } else if (y >= 532 && y <= 668 && x >= 66 && x < 1214) {
             row = 2;
             card = Math.min((int) ((x - 66) / 292), CARDS.length - 1);
+            activate();
         }
         invalidate();
         return true;

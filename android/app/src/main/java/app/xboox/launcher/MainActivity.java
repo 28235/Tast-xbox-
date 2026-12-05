@@ -1,6 +1,7 @@
 package app.xboox.launcher;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
@@ -24,7 +25,20 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (!home.closeGuide()) super.onBackPressed();
+        if (!home.back() && !getIntent().hasCategory(Intent.CATEGORY_HOME)) super.onBackPressed();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        home.reloadApps();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) home.goHome();
     }
 
     @Override
